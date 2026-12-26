@@ -53,7 +53,7 @@ Une leçon d'environ 4 minutes par jour : un problème visuel à résoudre en d�
 
 - **Programme** : inspiré de deux cours ouverts de Microsoft (licence MIT), [generative-ai-for-beginners](https://github.com/microsoft/generative-ai-for-beginners) et [ai-agents-for-beginners](https://github.com/microsoft/ai-agents-for-beginners). Textes, problèmes et questions écrits pour CodeStreak.
 - **Révisions** : les questions reviennent au bon moment grâce à FSRS, l'algorithme de répétition espacée proposé dans Anki ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), MIT, copie dans `js/vendor/`).
-- **Code** : `js/ia-data.js` (contenu), `js/ia-scenes.js` (problèmes à manipuler), `js/ia.js` (déroulé), `css/pro.css` (identité visuelle).
+- **Code** : `js/ia-data.js` (contenu), `js/ia-scenes.js` (problèmes à manipuler), `js/ia.js` (déroulé), `js/world3d.js` (la machine 3D où l'on dépose le cube du jour), `css/ia.css` (la matière des leçons).
 
 ### Atelier : 4 projets Python à coder dans l'app
 
@@ -106,7 +106,7 @@ Comme dans Duolingo, un exercice raté est **reposé à la fin** de la leçon ju
 ```
 codestreak/
 ├── index.html            Page unique : barre du haut, zone d'écran, panneau de chat, modale
-├── css/                   style.css (base), pro.css (identité, chargé en dernier), viz.css, atelier.css
+├── css/                   style.css (base), glass*.css et depth.css (verre et lumière), world.css (machine 3D), dial.css (cadran), viz.css, atelier.css, ia.css (leçon du jour, chargé en dernier)
 └── js/
     ├── storage.js        Sauvegarde locale (localStorage) protégée contre les erreurs
     ├── icons.js          Jeu d'icônes SVG

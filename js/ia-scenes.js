@@ -1,7 +1,7 @@
 /* ============================================================================
    ia-scenes.js — Les problèmes à manipuler de « 30 jours d'IA »
    ----------------------------------------------------------------------------
-   Règle visuelle : l'AMBRE marque ce qui se déplace, le BLEU ce qui réagit.
+   Règle visuelle : les BLOCS ambre se déplacent, la LUMIÈRE cobalt réagit (css/ia.css).
 
    Scenes.monter(boite, reglages) dessine le problème et renvoie
      { verifier() -> { ok, msg }, resoudre() }
@@ -338,7 +338,7 @@ const Scenes = (() => {
   /* ---------- Tirer des liens ---------- */
   function liens(b, { gauche, droite, centre }, ajouter) {
     const H = Math.max(gauche.length, droite.length) * 64 + 8, y = (i, n) => H / 2 + (i - (n - 1) / 2) * 64;
-    const boite = (n, x, yy, w, id) => { const m = n.split(" "), l = [""]; m.forEach((q) => { if ((l.at(-1) + " " + q).trim().length > (centre ? 12 : 17)) l.push(q); else l[l.length - 1] = (l.at(-1) + " " + q).trim(); }); return `<g class="sc-borne" data-b="${id}" tabindex="0" role="button" aria-label="${esc(n)}"><rect x="${x}" y="${yy - 26}" width="${w}" height="52" rx="10"/>${l.map((q, i) => `<text x="${x + w / 2}" y="${yy + 5 + (i - (l.length - 1) / 2) * 15}">${esc(q)}</text>`).join("")}</g>`; };
+    const boite = (n, x, yy, w, id) => { const m = n.split(" "), l = [""]; m.forEach((q) => { if ((l.at(-1) + " " + q).trim().length > (centre ? 12 : 17)) l.push(q); else l[l.length - 1] = (l.at(-1) + " " + q).trim(); }); if (!l[0]) l.shift(); return `<g class="sc-borne" data-b="${id}" tabindex="0" role="button" aria-label="${esc(n)}"><rect x="${x}" y="${yy - 26}" width="${w}" height="52" rx="10"/>${l.map((q, i) => `<text x="${x + w / 2}" y="${yy + 5 + (i - (l.length - 1) / 2) * 15}">${esc(q)}</text>`).join("")}</g>`; };
     const w = centre ? 92 : 138, P = {};
     gauche.forEach((_, i) => { P["g" + i] = [4 + w, y(i, gauche.length)]; }); droite.forEach((_, i) => { P["d" + i] = [356 - w, y(i, droite.length)]; }); if (centre) P.c = [180, H / 2];
     b.innerHTML = svg(`<g id="sc-l"></g><path id="sc-t" class="sc-cable"/>${gauche.map((n, i) => boite(n, 4, y(i, gauche.length), w, "g" + i)).join("")}${droite.map((n, i) => boite(n, 356 - w, y(i, droite.length), w, "d" + i)).join("")}${centre ? `<g class="sc-borne centre" data-b="c" tabindex="0" role="button" aria-label="${centre}"><circle cx="180" cy="${H / 2}" r="30"/><text x="180" y="${H / 2 + 5}">${centre}</text></g>` : ""}`, H, "Relie les éléments");
@@ -352,7 +352,7 @@ const Scenes = (() => {
     const lache = (e) => { if (!tient) return; const g = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-b]"), d = tient; tient = null; b.querySelector("#sc-t").removeAttribute("d"); if (g && g.dataset.b !== d) { marque(d); essai(g.dataset.b); } else if (g) essai(d); };
     s.addEventListener("pointerup", lache); s.addEventListener("pointercancel", () => { tient = null; b.querySelector("#sc-t").removeAttribute("d"); });
     s.addEventListener("keydown", (e) => { const g = e.target.closest("[data-b]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); essai(g.dataset.b); } });
-    return { dessine: (l, faux = []) => { b.querySelector("#sc-l").innerHTML = l.map(([p, q], i) => `<path class="sc-cable${faux.includes(i) ? " faux" : ""}" d="${trait(P[p], P[q])}"/>`).join(""); } };
+    return { dessine: (l, faux = []) => { b.querySelector("#sc-l").innerHTML = l.map(([p, q], i) => `<path class="sc-cable${faux.includes(i) ? " faux" : ""}" d="${trait(P[p], P[q])}"/><path class="sc-flux" d="${trait(P[p], P[q])}"/>`).join(""); } };
   }
   T.relier = (b, c) => {
     let l = [];

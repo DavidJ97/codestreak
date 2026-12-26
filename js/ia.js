@@ -48,40 +48,39 @@ const IADaily = (() => {
   /* ======================================================================
      ACCUEIL
      ====================================================================== */
-  function accueil() {
-    const d = lire(), n = Object.keys(d.fait).length, p = prochain(), fait = faitAujourdhui(), s = Streak.state;
-    const k = p < 0 ? J().length - 1 : p, j = J()[k], jours = Streak.lastSevenDays();
-    const noms = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-    const titre = p < 0 ? "Révision du jour" : j.t;
+  const jourAffiche = () => { const p = prochain(); return p < 0 ? J().length : p; };
+  const libelle = () => prochain() < 0 ? "Réviser" : faitAujourdhui() ? "Prendre de l'avance" : "Résoudre";
+
+  /** En-tête : le jour, le titre, puis la machine. */
+  function entete() {
+    const p = prochain(), fait = faitAujourdhui(), n = fait && p > 0 ? p - 1 : p;
+    const cta = (plus) => `<button class="btn ${plus}" data-action="ia-lancer">${libelle()}</button>`;
     return `
-      <section class="ia-une">
-        <div class="ia-serie">
-          <p><b>${s.streak}</b> jour${s.streak > 1 ? "s" : ""} de suite</p>
-          <ol>${jours.map((x) => `<li class="${x.done ? "fait" : x.frozen ? "gel" : ""}${x.today ? " auj" : ""}" aria-label="${noms[new Date(x.key + "T12:00").getDay()]}${x.done ? ", fait" : x.frozen ? ", protégé" : ""}"><i></i>${x.label}</li>`).join("")}</ol>
-        </div>
-        <div class="ia-jour">
-          <div class="ia-apercu" aria-hidden="true" inert><div id="ia-apercu"></div></div>
-          <div class="ia-texte">
-            <p class="ia-pos">${p < 0 ? "Parcours terminé" : `Jour ${k + 1} sur ${J().length}`}</p>
-            <h1>${titre}</h1>
-            <p>${fait && p >= 0 ? "Ta leçon d'aujourd'hui est faite. Celle-ci t'attend demain, ou maintenant si tu veux." : p < 0 ? "Six questions choisies parmi celles que tu risques d'oublier." : probleme(j).but}</p>
-            <button class="btn ${fait ? "btn-line" : ""}" data-action="ia-ouvrir" data-i="${p}">${fait ? "Prendre de l'avance" : p < 0 ? "Réviser" : "Résoudre"}</button>
-          </div>
-        </div>
-      </section>
-      <section class="ia-plan"><div class="section-head"><h2>30 jours d'IA</h2><span>${n} sur ${J().length}</span></div>
-        ${window.IA.semaines.map((w, i) => {
-          const a = i * 7, l = J().slice(a, a + 7), nb = l.filter((_, q) => a + q in d.fait).length;
-          return `<details ${k >= a && k < a + 7 ? "open" : ""}><summary><b>${w.nom}</b><span>${nb}/${l.length}</span></summary><ol>${l.map((x, q) => {
-            const g = a + q, ok = g in d.fait, ouvert = ok || g === p;
-            return `<li><button data-action="ia-ouvrir" data-i="${g}" class="${ok ? "ok" : g === p ? "ici" : ""}" ${ouvert ? "" : "disabled"}><i>${g + 1}</i><span>${x.t}</span>${ok ? "<em>Refaire</em>" : ""}</button></li>`;
-          }).join("")}</ol></details>`;
-        }).join("")}
-      </section>`;
+      <header class="ia-tete"><div>
+        <p>${p < 0 ? "30 jours sur 30" : fait ? "Demain" : `Jour ${n + 1} sur ${J().length}`}</p>
+        <h1>${p < 0 ? "Garde ce que tu as appris" : J()[p].t}</h1></div>${cta("ia-cta-large")}</header>
+      <section id="ia-machine" aria-label="La leçon du jour"></section>
+      ${cta("ia-cta")}`;
   }
-  function apercu() {
-    const b = $("ia-apercu"), p = prochain();
-    if (b) Scenes.monter(b, probleme(J()[p < 0 ? 5 : p]));
+  function machine() {
+    const p = prochain(), fait = faitAujourdhui();
+    World.mount($("ia-machine"), {
+      mode: p < 0 ? "fini" : fait ? "fait" : "attente", day: jourAffiche(), done: Object.keys(lire().fait).length,
+      title: p < 0 ? "Révision du jour" : J()[p].t, onDrop: () => ouvrir(p),
+    });
+  }
+
+  /** Le parcours : 30 blocs, éteints, prêts ou incandescents. */
+  function plan() {
+    const d = lire(), p = prochain();
+    return `<section class="ia-plan"><div class="section-head"><h2>30 jours d'IA</h2><span>${Object.keys(d.fait).length} sur ${J().length}</span></div>
+      <div class="ia-sems">${window.IA.semaines.map((w, i) => {
+        const a = i * 7, l = J().slice(a, a + 7), ici = p >= a && p < a + 7;
+        return `<article class="ia-sem"><h3>${w.nom}<span>${l.filter((_, q) => a + q in d.fait).length}/${l.length}</span></h3>
+          <ol>${l.map((x, q) => { const g = a + q, ok = g in d.fait;
+            return `<li><button data-action="ia-ouvrir" data-i="${g}" class="${ok ? "ok" : g === p ? "ici" : ""}" ${ok || g === p ? "" : "disabled"} aria-label="Jour ${g + 1} : ${esc(x.t)}${ok ? ", terminé" : ""}" title="${esc(x.t)}">${g + 1}</button></li>`; }).join("")}</ol>
+          <p>${ici ? J()[p].t : l.every((_, q) => a + q in d.fait) ? "Semaine terminée" : l[0].t}</p></article>`;
+      }).join("")}</div></section>`;
   }
 
   /* ======================================================================
@@ -184,19 +183,23 @@ const IADaily = (() => {
   }
 
   function ecranFin() {
-    const d = lire(), avant = Streak.practicedToday();
+    const d = lire(), avant = Streak.practicedToday(), deja = S.i in d.fait;
     let r;
     if (S.revision) r = Streak.award("ia-revision:" + aujourdhui(), 10);
     else { r = Streak.completeLesson("ia-" + (S.i + 1), !S.erreurs); if (!(S.i in d.fait)) { d.fait[S.i] = aujourdhui(); d.derniere = aujourdhui(); } }
     if (S.revision) d.derniere = aujourdhui();
     ecrire(d); ui.renderStats();
     const s = Streak.state, p = prochain(), n = s.streak;
-    $("ia-corps").innerHTML = `<div class="ia-fin"><b class="ia-gros">${avant ? n : n - 1}</b><h1>jour${n > 1 ? "s" : ""} de suite</h1>
+    $("ia-corps").innerHTML = `<div class="ia-fin"><div id="ia-gain"></div><div class="ia-serie-fin"><span class="num" id="ia-n" data-rolled="1"></span><h1>jour${n > 1 ? "s" : ""} de suite</h1></div>
       <p>${S.revision ? "Révision terminée." : `${S.j.t} : acquis.`} ${r ? `+${r.xp} XP.` : ""}${r?.freezeEarned ? " Tu gagnes un jour de protection pour ta série." : ""}</p>
       ${p >= 0 && !S.revision ? `<p class="ia-demain"><span>Demain</span>${J()[p].t}</p>` : ""}
       ${S.j?.atelier ? `<button class="btn btn-line" data-action="at-open" data-id="${S.j.atelier}">Ouvrir le projet dans l'Atelier</button>` : ""}</div>`;
-    const g = $("ia-corps").querySelector(".ia-gros"); // le chiffre du jour remplace celui d'hier
-    if (!avant) setTimeout(() => { g.textContent = n; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) g.animate([{ transform: "translateY(40%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.9,.2,1)" }); }, 450);
+    // Le bloc du jour tombe sur la plateforme, puis la série roule d'un cran
+    const roule = Glass.ticker({ digits: String(n).length, inline: true });
+    roule.el.classList.add("striped"); $("ia-n").append(roule.el); roule.set(avant ? n : n - 1, avant ? n : n - 1);
+    const cran = () => roule.set(n, avant ? n : n - 1);
+    if (S.revision || deja) { cran(); $("ia-gain").remove(); }
+    else { World.mount($("ia-gain"), { mode: "gain", day: S.i, done: S.i, title: S.j.t, onLanded: cran }); setTimeout(cran, 1600); }
     bas({ nom: "Terminer", action: fermer });
   }
 
@@ -205,11 +208,12 @@ const IADaily = (() => {
     if (!el) return;
     if (el.dataset.action === "ia-ouvrir") ouvrir(Number(el.dataset.i));
     if (el.dataset.action === "ia-fermer") fermer();
+    if (el.dataset.action === "ia-lancer" && !World.drop()) ouvrir(prochain()); // le cube se dépose tout seul
   });
   document.addEventListener("keydown", (e) => { // 1 à 3 pour répondre
     if (!S || !/^[123]$/.test(e.key) || e.target.closest("input, textarea")) return;
     document.querySelectorAll(".ia-choix button")[e.key - 1]?.click();
   });
 
-  return { init: (o) => { ui = o; }, accueil, apercu, ouvrir, lire, noter, dues };
+  return { init: (o) => { ui = o; }, entete, machine, plan, ouvrir, lire, noter, dues };
 })();

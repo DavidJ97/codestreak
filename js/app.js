@@ -132,11 +132,17 @@ const App = (() => {
     document.querySelectorAll("[data-nav]").forEach((el) => el.classList.toggle("active", el.dataset.nav === nav));
     document.getElementById("crumb").innerHTML = crumb;
     window.scrollTo({ top: 0 });
+    if (window.Dial) Dial.sync(nav); // le cadran se recale sur la page affichée
   }
 
-  /** Aller à une page par son nom. */
-  function goPage(page) {
+  /** Aller à une page ; depuis le cadran, elle entre en arc (direction -1 = gauche, 1 = droite). */
+  function goPage(page, direction = 0) {
     ({ home: renderHome, courses: renderCourses, projects: renderProjects, certs: renderCerts, journal: renderJournal }[page] || renderHome)();
+    view.classList.remove("arc-in", "from-left", "from-right");
+    if (!direction) return;
+    void view.offsetWidth; // relance l'animation
+    view.classList.add("arc-in", direction > 0 ? "from-right" : "from-left");
+    view.addEventListener("animationend", () => view.classList.remove("arc-in", "from-left", "from-right"), { once: true });
   }
 
   /* ======================================================================
@@ -160,13 +166,26 @@ const App = (() => {
     // L'Atelier : le projet à coder commencé, sinon le premier qui n'est pas fini
     const todo = window.ATELIER.filter((p) => Atelier.nextStep(p) >= 0);
     const at = todo.find((p) => Atelier.doneCount(p) > 0) || todo[0];
-    view.innerHTML = IADaily.accueil() + (at ? `
-      <section class="suite"><div class="section-head"><h2>Ton projet pour le CV</h2></div>
+    view.innerHTML = `<div class="home">
+      ${IADaily.entete()}
+      <section class="glass-band" id="glass" aria-label="Ta progression"></section>
+      ${IADaily.plan()}
+      ${at ? `<section><div class="section-head"><h2>Ton projet pour le CV</h2></div>
         <button class="proj-band" data-action="at-open" data-id="${at.id}">
           <span><strong>${at.title}</strong>
           <small>${Atelier.doneCount(at) ? `Étape ${Atelier.nextStep(at) + 1} sur ${at.steps.length}` : `${at.level}, ${at.duration}. Du vrai code Python, vérifié par des tests.`}</small></span>
-        </button></section>` : "");
-    IADaily.apercu(); // le vrai problème du jour, en aperçu
+        </button></section>` : ""}
+    </div>`;
+    IADaily.machine(); // la machine 3D et le cube du jour
+
+    // Tableau de bord en verre (js/glass.js) : série, objectif du jour, XP, semaine
+    const st = Streak.state, today = Streak._internals.todayKey(), day = (n) => Streak._internals.addDays(today, -n);
+    Glass.mount(document.getElementById("glass"), {
+      streak: st.streak, longest: st.longest, freezes: st.freezes, practiced: Streak.practicedToday(),
+      todayXp: Streak.todayXp(), goal: st.dailyGoal, totalXp: st.totalXp,
+      days14: Array.from({ length: 14 }, (_, k) => st.xpByDay[day(13 - k)] || 0),
+      week: Array.from({ length: 7 }, (_, k) => ({ xp: st.xpByDay[day(6 - k)] || 0 })),
+    });
   }
 
   /* ======================================================================
@@ -1346,6 +1365,10 @@ const App = (() => {
     IADaily.init({ view, setChrome, highlight, renderStats });
     Atelier.init({ view, setChrome, highlight, toast, escapeHtml, renderStats });
     renderStats();
+    Tilt.init();       // les cartes en relief sous le pointeur
+    Dial.init(goPage); // le cadran rotatif, navigation principale
+    // Les nombres rayés qui roulent, partout (js/glass.js)
+    ["view", "stats"].forEach((id) => Glass.watch(document.getElementById(id)));
     renderHome();
   }
 

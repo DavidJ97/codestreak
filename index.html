@@ -25,27 +25,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CodeStreak</title>
-  <meta name="claude:search" content="Application en français pour apprendre l'IA et Python, dans l'esprit de Brilliant et de Duolingo : une courte leçon par jour sous forme de problème visuel à manipuler, une série de jours et des révisions espacées. Contient aussi des cours, un atelier de projets Python pour le CV et des certifications. Interface sobre, blanche ou sombre.">
+  <meta name="claude:search" content="Application en français pour apprendre l'IA et Python, dans l'esprit de Brilliant et de Duolingo : une courte leçon par jour sous forme de problème visuel à manipuler, une série de jours et des révisions espacées. Contient aussi des cours, un atelier de projets Python pour le CV et des certifications. Interface en verre sombre, lumière cobalt et orange, avec une machine 3D où l'on dépose le cube du jour.">
   <meta name="claude:viewport-fit-sides" content="cover">
   <meta name="description" content="Une leçon d'IA par jour à résoudre en manipulant, des cours de Python et des projets pour ton CV.">
 
-  <!-- Polices : Instrument Sans (interface), Geist Mono (code) -->
+  <!-- Polices : Inter (interface), Geist Mono (code) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dial.css">
   <link rel="stylesheet" href="css/viz.css">
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/glass-theme.css">
+  <link rel="stylesheet" href="css/depth.css">
+  <link rel="stylesheet" href="css/world.css">
   <link rel="stylesheet" href="css/atelier.css">
-  <link rel="stylesheet" href="css/pro.css">
+  <link rel="stylesheet" href="css/ia.css">
 </head>
 <body>
+
+  <!-- La lumière cobalt et braise, derrière toute l'app (css/glass-theme.css) -->
+  <div class="app-scene" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+  <!-- Dégradés des pièces dessinées en SVG (css/ia.css) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="g-bloc" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe0b0"/><stop offset=".45" stop-color="#ffbe72"/><stop offset="1" stop-color="#ffa850"/></linearGradient>
+    <linearGradient id="g-courant" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fb0ff"/><stop offset="1" stop-color="#2f63ff"/></linearGradient>
+    <radialGradient id="g-halo"><stop stop-color="#5b86ff" stop-opacity=".5"/><stop offset="1" stop-color="#5b86ff" stop-opacity=".1"/></radialGradient>
+  </defs></svg>
 
   <div class="shell" id="shell">
 
     <!-- ===== Navigation latérale (ordinateur / tablette) ===== -->
     <nav class="sidebar" aria-label="Navigation principale">
       <button class="brand" data-action="home" aria-label="CodeStreak, accueil">
+        <span class="brand-mark"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 30 10 17 17 4 10z" fill="#ffe0b0"/><path d="M4 10 17 17V31L4 24z" fill="#ff9a58"/><path d="M30 10 17 17V31l13-7z" fill="#ff5a1f"/></svg></span>
         <span class="brand-name">CodeStreak</span>
       </button>
 
@@ -75,7 +90,7 @@
     <!-- ===== Colonne centrale ===== -->
     <div class="main-col">
       <header class="topbar">
-        <button class="brand brand-mobile" data-action="home" aria-label="Accueil">CodeStreak</button>
+        <button class="brand brand-mobile" data-action="home" aria-label="Accueil"><span class="brand-mark"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 30 10 17 17 4 10z" fill="#ffe0b0"/><path d="M4 10 17 17V31L4 24z" fill="#ff9a58"/><path d="M30 10 17 17V31l13-7z" fill="#ff5a1f"/></svg></span><span class="sr-only">CodeStreak</span></button>
         <div class="crumb" id="crumb">Accueil</div>
         <div class="stats" id="stats"><!-- rempli par renderStats() --></div>
         <!-- Réglages : sur mobile, la barre d'onglets n'a pas la place -->
@@ -90,15 +105,8 @@
     <aside class="rail" id="rail" aria-label="Ta progression"></aside>
   </div>
 
-  <!-- Navigation sur téléphone et tablette -->
-  <nav class="onglets" aria-label="Navigation principale">
-    <button data-action="home" data-nav="home">Aujourd'hui</button>
-    <button data-action="courses" data-nav="courses">Cours</button>
-    <button data-action="projects" data-nav="projects">Projets</button>
-    <button data-action="certs" data-nav="certs">Certifs</button>
-    <button data-action="journal" data-nav="journal">Veille</button>
-  </nav>
-
+  <!-- La navigation principale est le cadran rotatif, créé par js/dial.js -->
+  
   <!-- ===== Panneau du tuteur IA ===== -->
   <aside id="chat" class="chat" aria-label="Tuteur IA" hidden>
     <div class="chat-head">
@@ -140,8 +148,14 @@
   <script src="js/streak.js"></script>
   <script src="js/runner.js"></script>
   <script src="js/chat.js"></script>
+  <!-- Three.js : la machine 3D (sans elle, le bouton « Résoudre » suffit) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/world3d.js"></script>
+  <script src="js/tilt.js"></script>
+  <script src="js/glass.js"></script>
   <script src="js/viz.js"></script>
   <script src="js/visuals.js"></script>
+  <script src="js/dial.js"></script>
   <!-- L'Atelier : projets à coder dans l'app -->
   <script src="js/atelier-data.js"></script>
   <script src="js/atelier-runner.js"></script>

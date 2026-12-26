@@ -47,6 +47,19 @@ python3 -m http.server 8000
 | AI Linguist | Le métier, tokens et langues (BPE, Unicode), guides d'annotation et kappa de Cohen, évaluation de la langue, multilinguisme, annotation assistée | Offres d'emploi réelles, *Datasheets for Datasets*, Hugging Face LLM Course |
 | Sécurité de l'IA | OWASP LLM Top 10 2025, injection de prompt, OWASP Agentic 2026, sorties/données/coûts, red teaming et gouvernance, chaîne d'approvisionnement et MCP | OWASP GenAI, MITRE ATLAS, NIST AI RMF / AI 600-1, AI Act (règl. 2026/1744) |
 
+### Atelier : 4 projets Python à coder dans l'app
+
+Tu écris le vrai code, étape par étape. Des tests vérifient chaque étape, puis l'app exporte un dépôt GitHub complet (code, tests pytest, README, CI) et des lignes de CV en français et en anglais.
+
+| Projet | Niveau | Ce que tu apprends |
+|---|---|---|
+| Suivi de dépenses | Débutant | Validation, JSON, argparse, tests |
+| Analyseur de journaux système | Intermédiaire | Regex, Counter, dates, fenêtre glissante, codes de sortie |
+| Caviardeur de renseignements personnels | Intermédiaire | Regex, algorithme de Luhn, traitement de fichiers par lots |
+| Moteur de recherche documentaire | Avancé | TF-IDF, similarité cosinus, évaluation (base du RAG) |
+
+Code : `js/atelier-data.js` (contenu), `js/atelier-runner.js` (tests dans un Web Worker), `js/atelier-export.js` (dépôt), `js/atelier.js` et `css/atelier.css` (écrans). Pour ajouter un projet, ajoute un objet dans `js/atelier-data.js`.
+
 ### Projets portfolio (14)
 
 Chaque cours mène à 2 ou 3 projets pensés pour un dépôt GitHub : étapes cochables, livrables attendus, questions d'entrevue, documentation officielle et README de départ copiable. Exemples : CLI testée avec CI, API FastAPI + Docker, batch COBOL avec CI GnuCOBOL, modernisation COBOL → Python, assistant RAG avec evals, serveur MCP, agent avec garde-fous, benchmark français québécois / créole, red team d'une app LLM, passerelle de sécurité pour agents.

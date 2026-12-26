@@ -283,6 +283,17 @@ const App = (() => {
         ${icon("arrow-right", 20)}
       </button>`;
 
+    // L'Atelier : le projet à coder commencé, sinon le premier qui n'est pas fini
+    const todo = window.ATELIER.filter((p) => Atelier.nextStep(p) >= 0);
+    const at = todo.find((p) => Atelier.doneCount(p) > 0) || todo[0];
+    const atelierBand = at ? `
+      <button class="proj-band" data-action="at-open" data-id="${at.id}">
+        <span class="tile">${icon("terminal", 22)}</span>
+        <span><strong>Atelier : ${at.title}</strong>
+        <small>${Atelier.doneCount(at) ? `Étape ${Atelier.nextStep(at) + 1} sur ${at.steps.length}` : "Code un vrai projet pour ton CV, étape par étape."}</small></span>
+        ${icon("arrow-right", 20)}
+      </button>` : "";
+
     const hour = new Date().getHours();
     const hello = hour < 12 ? "Bon matin" : hour < 18 ? "Bon après-midi" : "Bonsoir";
 
@@ -296,6 +307,7 @@ const App = (() => {
         <section id="world" aria-label="Ton parcours en 3D"></section>
         ${cont}
         <section class="glass-band" id="glass" aria-label="Ta progression"></section>
+        ${atelierBand}
         ${projBand}
         ${sections}
       </div>`;
@@ -458,6 +470,7 @@ const App = (() => {
         <p>Chaque projet devient un dépôt GitHub : code testé, README clair, résultats chiffrés.
         Les recruteurs regardent ce que tu as livré, comment tu l'as évalué et ce qui a cassé en route.</p>
       </header>
+      ${Atelier.section()}
       <section style="margin-top:28px">
         <div class="section-head"><h2>Métiers visés</h2><span class="eyebrow">${(window.CAREERS || []).length} parcours</span></div>
         <div class="careers">${(window.CAREERS || []).map(careerCard).join("")}</div>
@@ -1199,6 +1212,7 @@ const App = (() => {
         if (el.dataset.confirm === "1") {
           Streak.reset();
           Storage.remove("projects");
+          Storage.remove("atelier");
           closeModal();
           renderStats();
           renderHome();
@@ -1481,6 +1495,7 @@ const App = (() => {
     hydrateIcons();    // remplace les <i data-icon> du HTML statique par des SVG
     Streak.refresh();  // applique les gels / casse le streak si des jours ont été manqués
     Chat.init();
+    Atelier.init({ view, setChrome, highlight, toast, escapeHtml, renderStats });
     renderStats();
     if (window.Tilt) Tilt.init();       // les cartes en relief sous le pointeur
     if (window.Dial) Dial.init(goPage); // le cadran rotatif, navigation principale

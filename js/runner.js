@@ -80,5 +80,5 @@ const Runner = (() => {
     }
   }
 
-  return { runPython, preload: () => getPyodide().catch(() => {}) };
+  return { runPython, pyodide: getPyodide, preload: () => getPyodide().catch(() => {}) };
 })();

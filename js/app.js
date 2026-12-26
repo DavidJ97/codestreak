@@ -40,16 +40,6 @@ const App = (() => {
     order: { label: "Remets dans l'ordre", icon: "layers" },
   };
 
-  /** Un extrait de code "signature" par cours, affiché sur les cartes de l'accueil. */
-  const SNIPPET = {
-    python: '<b>print</b>("Bonjour, le monde !")',
-    cobol: '<b>DISPLAY</b> "Bonjour, le monde !".',
-    uxai: '&lt;p <b>aria-live</b>="polite"&gt;Génération…&lt;/p&gt;',
-    aieng: '<b>tool_use</b> → tool_result → réponse',
-    linguist: '<b>kappa</b> = 0.82  # accord inter-annotateurs',
-    aisec: '<b>LLM01</b>: Prompt Injection',
-  };
-
   /** Les deux familles de cours affichées à l'accueil. */
   const GROUPS = [
     { id: "fondations", title: "Fondations", sub: "Les langages qui font tourner l'industrie" },
@@ -142,21 +132,11 @@ const App = (() => {
     document.querySelectorAll("[data-nav]").forEach((el) => el.classList.toggle("active", el.dataset.nav === nav));
     document.getElementById("crumb").innerHTML = crumb;
     window.scrollTo({ top: 0 });
-    if (window.Dial) Dial.sync(nav); // le cadran se recale sur la page affichée
   }
 
-  /**
-   * Aller à une page depuis le cadran rotatif : la page entre en arc,
-   * du côté d'où vient son icône (direction -1 = gauche, 1 = droite).
-   */
-  function goPage(page, direction = 0) {
-    const pages = { home: renderHome, projects: renderProjects, certs: renderCerts, journal: renderJournal };
-    (pages[page] || renderHome)();
-    view.classList.remove("arc-in", "from-left", "from-right");
-    if (!direction) return;
-    void view.offsetWidth; // relance l'animation
-    view.classList.add("arc-in", direction > 0 ? "from-right" : "from-left");
-    view.addEventListener("animationend", () => view.classList.remove("arc-in", "from-left", "from-right"), { once: true });
+  /** Aller à une page par son nom. */
+  function goPage(page) {
+    ({ home: renderHome, courses: renderCourses, projects: renderProjects, certs: renderCerts, journal: renderJournal }[page] || renderHome)();
   }
 
   /* ======================================================================
@@ -164,61 +144,9 @@ const App = (() => {
      ====================================================================== */
   function renderStats() {
     const s = Streak.state;
-    const off = Streak.practicedToday() ? "" : " off"; // flamme grise tant qu'on n'a pas pratiqué aujourd'hui
-    document.getElementById("stats").innerHTML = `
-      <span class="pill flame${off}" title="Streak : jours consécutifs">${icon("flame", 17)}<span class="num" data-roll="pill-streak">${s.streak}</span></span>
-      <span class="pill xp" title="XP total">${icon("bolt", 17)}<span class="num" data-roll="pill-xp">${s.totalXp}</span></span>
-      <span class="pill ice" title="Gels de streak">${icon("snowflake", 17)}<span class="num" data-roll="pill-ice">${s.freezes}</span></span>`;
-
-    document.getElementById("rail").innerHTML = streakCard() + goalCard();
-    document.getElementById("sidebar-streak").innerHTML = `
-      <div class="pill flame${off}" style="width:100%;justify-content:center">${icon("flame", 17)}${s.streak} jour${s.streak > 1 ? "s" : ""}</div>`;
-  }
-
-  /** Carte "streak" : gros chiffre, frise de 7 jours, mini-stats. */
-  function streakCard() {
-    const s = Streak.state;
-    const lit = Streak.practicedToday();
-    const week = Streak.lastSevenDays().map((d) => `
-      <div class="day${d.done ? " done" : ""}${d.frozen ? " frozen" : ""}${d.today ? " today" : ""}" title="${d.key}">
-        <span class="dot">${d.done ? icon("check", 14) : d.frozen ? icon("snowflake", 14) : ""}</span>${d.label}
-      </div>`).join("");
-    const msg = lit
-      ? "Flamme allumée pour aujourd'hui."
-      : s.streak > 0 ? "Fais une leçon pour garder ta série." : "Termine une leçon pour lancer ta série.";
-    return `
-      <section class="card streak-card" aria-label="Streak">
-        <div class="streak-top">
-          <span class="flame-badge${lit ? " lit" : ""}">${icon("flame", 26)}</span>
-          <div>
-            <div class="num streak-num">${s.streak}<small>jour${s.streak > 1 ? "s" : ""} d'affilée</small></div>
-            <p style="color:var(--muted);font-size:.85rem;margin-top:4px">${msg}</p>
-          </div>
-        </div>
-        <div class="week">${week}</div>
-        <div class="mini-stats">
-          <div class="mini-stat"><span class="num">${s.longest}</span><span>Record</span></div>
-          <div class="mini-stat"><span class="num">${s.totalXp}</span><span>XP total</span></div>
-          <div class="mini-stat"><span class="num">${s.freezes}</span><span>Gels</span></div>
-        </div>
-      </section>`;
-  }
-
-  /** Carte "objectif du jour" avec un anneau. */
-  function goalCard() {
-    const goal = Streak.state.dailyGoal;
-    const xp = Streak.todayXp();
-    const pct = Math.round((xp / goal) * 100);
-    const label = `<span class="num" style="font-size:1.05rem">${Math.min(pct, 100)}%</span>`;
-    return `
-      <section class="card goal-row" aria-label="Objectif du jour">
-        ${ring(pct, 72, pct >= 100 ? "var(--good)" : "var(--py)", label, 7)}
-        <div>
-          <span class="eyebrow">Objectif du jour</span>
-          <div class="num" style="font-size:1.4rem;margin:2px 0">${xp} <span style="color:var(--muted);font-weight:600;font-size:1rem">/ ${goal} XP</span></div>
-          <p>${pct >= 100 ? "Atteint. Tout le reste est du bonus." : `Encore ${goal - xp} XP, environ une leçon.`}</p>
-        </div>
-      </section>`;
+    const jours = `<p><b>${s.streak}</b> jour${s.streak > 1 ? "s" : ""}</p>`;
+    document.getElementById("stats").innerHTML = `${jours}<p><b>${s.totalXp}</b> XP</p>`;
+    document.getElementById("sidebar-streak").innerHTML = "";
   }
 
   /* ======================================================================
@@ -227,121 +155,39 @@ const App = (() => {
   function renderHome() {
     session = null;
     Chat.setContext(null, null);
-    setChrome({ nav: "home", crumb: "<b>Accueil</b>" });
-
-    // Bouton "Reprendre" : la prochaine leçon du cours le moins avancé... ou de Python par défaut
-    const courses = Object.values(window.COURSES);
-    const started = courses.find((c) => courseProgress(c).done > 0 && nextIndex(c) >= 0);
-    const target = started || courses.find((c) => nextIndex(c) >= 0);
-    let cont = "";
-    if (target) {
-      const i = nextIndex(target);
-      const l = target.lessons[i];
-      cont = `
-        <button class="continue" data-action="start-lesson" data-course="${target.id}" data-index="${i}">
-          <span class="tile">${icon(l.icon, 24)}</span>
-          <span><small>${started ? "Reprendre" : "Commencer"} · ${target.name} · leçon ${i + 1}</small><strong>${escapeHtml(l.title)}</strong></span>
-          <span class="go">${icon("arrow-right", 20)}</span>
-        </button>`;
-    }
-
-    const card = (c) => {
-      const p = courseProgress(c);
-      const n = (c.projects || []).length;
-      return `
-        <button class="course cs" ${cs(c)} data-action="open-course" data-course="${c.id}">
-          <span class="course-ico">${icon(c.badge, 24)}</span>
-          <div style="display:flex;flex-direction:column;gap:6px">
-            <h3>${c.name}</h3>
-            <p>${c.tagline}</p>
-          </div>
-          <div class="course-foot">
-            <div class="bar cc"><span style="width:${p.pct}%"></span></div>
-            <span>${p.done}/${p.total} · ${n} projet${n > 1 ? "s" : ""}</span>
-          </div>
-          <div class="snippet">${SNIPPET[c.id] || ""}</div>
-        </button>`;
-    };
-    const sections = GROUPS.map((g) => {
-      const list = courses.filter((c) => c.group === g.id);
-      return `
-        <section>
-          <div class="section-head"><div><h2>${g.title}</h2><p class="section-sub">${g.sub}</p></div>
-            <span class="eyebrow">${list.reduce((a, c) => a + c.lessons.length, 0)} leçons</span></div>
-          <div class="courses">${list.map(card).join("")}</div>
-        </section>`;
-    }).join("");
-
-    // Bandeau "Projets" : le but final, ce qui va sur GitHub
-    const projs = allProjects();
-    const inProgress = projs.filter((p) => Projects.pct(p) > 0 && Projects.pct(p) < 100);
-    const projBand = `
-      <button class="proj-band" data-action="projects">
-        <span class="tile">${icon("code", 22)}</span>
-        <span><strong>${projs.length} projets portfolio</strong>
-        <small>${inProgress.length ? `${inProgress.length} en cours · ` : ""}Chaque cours mène à des projets à publier sur ton GitHub.</small></span>
-        ${icon("arrow-right", 20)}
-      </button>`;
+    setChrome({ nav: "home", crumb: "<b>Aujourd'hui</b>" });
 
     // L'Atelier : le projet à coder commencé, sinon le premier qui n'est pas fini
     const todo = window.ATELIER.filter((p) => Atelier.nextStep(p) >= 0);
     const at = todo.find((p) => Atelier.doneCount(p) > 0) || todo[0];
-    const atelierBand = at ? `
-      <button class="proj-band" data-action="at-open" data-id="${at.id}">
-        <span class="tile">${icon("terminal", 22)}</span>
-        <span><strong>Atelier : ${at.title}</strong>
-        <small>${Atelier.doneCount(at) ? `Étape ${Atelier.nextStep(at) + 1} sur ${at.steps.length}` : "Code un vrai projet pour ton CV, étape par étape."}</small></span>
-        ${icon("arrow-right", 20)}
-      </button>` : "";
+    view.innerHTML = IADaily.accueil() + (at ? `
+      <section class="suite"><div class="section-head"><h2>Ton projet pour le CV</h2></div>
+        <button class="proj-band" data-action="at-open" data-id="${at.id}">
+          <span><strong>${at.title}</strong>
+          <small>${Atelier.doneCount(at) ? `Étape ${Atelier.nextStep(at) + 1} sur ${at.steps.length}` : `${at.level}, ${at.duration}. Du vrai code Python, vérifié par des tests.`}</small></span>
+        </button></section>` : "");
+    IADaily.apercu(); // le vrai problème du jour, en aperçu
+  }
 
-    const hour = new Date().getHours();
-    const hello = hour < 12 ? "Bon matin" : hour < 18 ? "Bon après-midi" : "Bonsoir";
-
-    view.innerHTML = `
-      <div class="home">
-        <header class="hello">
-          <span class="eyebrow">${hello}</span>
-          <h1>Une leçon par jour. Un projet GitHub à la fin.</h1>
-          <p>Des fondations (Python, COBOL) à l'avant-garde de l'IA (UX, AI engineering, linguistique, sécurité), avec des sources officielles et des projets qui se montrent en entrevue.</p>
-        </header>
-        <section id="world" aria-label="Ton parcours en 3D"></section>
-        ${cont}
-        <section class="glass-band" id="glass" aria-label="Ta progression"></section>
-        ${atelierBand}
-        ${projBand}
-        ${sections}
-      </div>`;
-    // Le monde 3D (js/world3d.js) : on navigue dans l'app par étapes
-    const world = document.getElementById("world");
-    if (world && window.World) {
-      const wc = target || courses[0];
-      const wi = target ? nextIndex(target) : 0;
-      World.mount(world, {
-        icon,
-        info: { courseName: wc.name, lessonTitle: wc.lessons[wi].title, lessonNum: wi + 1 },
-        onOpen: (id) => {
-          if (id === "learn") renderCourse(wc.id);
-          else if (id === "practice") startLesson(wc.id, wi);
-          else if (id === "build" || id === "publish") renderProjects();
-          else if (id === "certify") renderCerts();
-          else if (id === "watch") renderJournal();
-          else if (id === "tutor") Chat.toggle();
-        },
-      });
-    }
-    // Tableau de bord en verre (js/glass.js) : série, objectif du jour, XP, semaine
-    const glass = document.getElementById("glass");
-    if (glass && window.Glass) {
-      const st = Streak.state;
-      const today = Streak._internals.todayKey();
-      const day = (n) => Streak._internals.addDays(today, -n);
-      Glass.mount(glass, {
-        streak: st.streak, longest: st.longest, freezes: st.freezes, practiced: Streak.practicedToday(),
-        todayXp: Streak.todayXp(), goal: st.dailyGoal, totalXp: st.totalXp,
-        days14: Array.from({ length: 14 }, (_, k) => st.xpByDay[day(13 - k)] || 0),
-        week: Array.from({ length: 7 }, (_, k) => ({ xp: st.xpByDay[day(6 - k)] || 0 })),
-      });
-    }
+  /* ======================================================================
+     ÉCRAN : TOUS LES COURS
+     ====================================================================== */
+  function renderCourses() {
+    session = null;
+    Chat.setContext(null, null);
+    setChrome({ nav: "courses", crumb: "<b>Cours</b>" });
+    const courses = Object.values(window.COURSES);
+    const card = (c) => {
+      const p = courseProgress(c);
+      return `
+        <button class="course cs" ${cs(c)} data-action="open-course" data-course="${c.id}">
+          <div style="display:flex;flex-direction:column;gap:6px"><h3>${c.name}</h3><p>${c.tagline}</p></div>
+          <div class="course-foot"><div class="bar cc"><span style="width:${p.pct}%"></span></div><span>${p.done}/${p.total}</span></div>
+        </button>`;
+    };
+    view.innerHTML = `<header class="hello"><h1>Cours</h1><p>Pour approfondir à ton rythme, en plus de la leçon du jour.</p></header>` +
+      GROUPS.map((g) => `<section style="margin-top:28px"><div class="section-head"><div><h2>${g.title}</h2><p class="section-sub">${g.sub}</p></div></div>
+        <div class="courses">${courses.filter((c) => c.group === g.id).map(card).join("")}</div></section>`).join("");
   }
 
   /* ======================================================================
@@ -1088,6 +934,7 @@ const App = (() => {
 
     switch (action) {
       case "home": renderHome(); break;
+      case "courses": renderCourses(); break;
       case "open-course": renderCourse(el.dataset.course); break;
       case "start-lesson": startLesson(el.dataset.course, Number(el.dataset.index)); break;
       case "quit-lesson": renderCourse(session.course.id); break;
@@ -1213,6 +1060,7 @@ const App = (() => {
           Streak.reset();
           Storage.remove("projects");
           Storage.remove("atelier");
+          Storage.remove("ia");
           closeModal();
           renderStats();
           renderHome();
@@ -1495,12 +1343,9 @@ const App = (() => {
     hydrateIcons();    // remplace les <i data-icon> du HTML statique par des SVG
     Streak.refresh();  // applique les gels / casse le streak si des jours ont été manqués
     Chat.init();
+    IADaily.init({ view, setChrome, highlight, renderStats });
     Atelier.init({ view, setChrome, highlight, toast, escapeHtml, renderStats });
     renderStats();
-    if (window.Tilt) Tilt.init();       // les cartes en relief sous le pointeur
-    if (window.Dial) Dial.init(goPage); // le cadran rotatif, navigation principale
-    // Les nombres rayés qui roulent, partout (js/glass.js)
-    if (window.Glass) ["view", "stats", "rail", "sidebar-streak"].forEach((id) => Glass.watch(document.getElementById(id)));
     renderHome();
   }
 

@@ -4,7 +4,7 @@
    RÈGLES DU STREAK
    - Terminer au moins une leçon dans la journée "allume la flamme" du jour.
    - Si tu pratiques le lendemain, le streak augmente de 1.
-   - Si tu rates un jour, le streak retombe à 0... sauf si tu as un GEL ❄️ :
+   - Si tu rates un jour, le streak retombe à 0... sauf si tu as un GEL :
      un gel protège automatiquement un jour manqué.
    - Tu gagnes 1 gel tous les 7 jours de streak (maximum 2 en réserve).
 
@@ -92,7 +92,7 @@ const Streak = (() => {
       // On fait comme si la dernière activité était hier : le streak peut continuer aujourd'hui
       state.lastActive = addDays(todayKey(), -1);
     } else {
-      state.streak = 0; // streak perdu 💔
+      state.streak = 0; // streak perdu
     }
     save();
   }

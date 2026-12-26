@@ -1,17 +1,17 @@
-# 🔥 CodeStreak — Apprendre Python, COBOL et les métiers de l'IA
+# CodeStreak — Apprendre Python, COBOL et les métiers de l'IA
 
 Une app web pour apprendre les fondations (**Python**, **COBOL**) et les compétences IA recherchées de 2027 à 2030 (**UX/UI de l'IA**, **AI Engineering**, **AI Linguist**, **Sécurité de l'IA**), avec des **projets portfolio** à publier sur GitHub :
 
-- 📚 **Leçons courtes inspirées de W3Schools** : une notion, un exemple, puis des exercices.
-- ✍️ **« Essaie-le toi-même »** : le code Python s'exécute directement dans le navigateur (Pyodide). Pour le COBOL, l'IA simule l'exécution.
-- 🔥 **Streak façon Duolingo** : une leçon par jour pour garder ta flamme, XP, objectif quotidien, gels de streak ❄️.
-- 🤖 **Tuteur IA** : un chat avec Claude qui connaît la leçon en cours, explique le code et t'aide quand tu te trompes.
+- **Leçons courtes inspirées de W3Schools** : une notion, un exemple, puis des exercices.
+- **« Essaie-le toi-même »** : le code Python s'exécute directement dans le navigateur (Pyodide). Pour le COBOL, l'IA simule l'exécution.
+- **Streak façon Duolingo** : une leçon par jour pour garder ta flamme, XP, objectif quotidien, gels de streak .
+- **Tuteur IA** : un chat avec Claude qui connaît la leçon en cours, explique le code et t'aide quand tu te trompes.
 
 Aucun serveur, aucune installation : c'est du HTML/CSS/JavaScript pur.
 
 ---
 
-## 🚀 Lancer l'app
+## Lancer l'app
 
 **En ligne** : via GitHub Pages (Settings → Pages → Branch `main` / root).
 
@@ -29,14 +29,14 @@ python3 -m http.server 8000
 ### Activer le tuteur IA
 
 1. Crée une clé API sur [console.anthropic.com](https://console.anthropic.com).
-2. Dans l'app, clique sur ⚙️ **Réglages** et colle ta clé.
-3. Ouvre 💬 et pose tes questions.
+2. Dans l'app, clique sur **Réglages** et colle ta clé.
+3. Ouvre et pose tes questions.
 
 > La clé est enregistrée **uniquement dans ton navigateur** (localStorage) et n'est envoyée qu'à `api.anthropic.com`. Ne la mets jamais dans le code du repo.
 
 ---
 
-## 🗺️ Contenu des cours
+## Contenu des cours
 
 ### Avant-garde IA (6 leçons chacun, sources officielles citées dans chaque leçon)
 
@@ -46,6 +46,14 @@ python3 -m http.server 8000
 | AI Engineering | API Messages, prompt engineering, RAG, tool use / agents / MCP, évaluations, context engineering et production | Docs Claude, *Building effective agents*, *Effective context engineering*, Model Context Protocol |
 | AI Linguist | Le métier, tokens et langues (BPE, Unicode), guides d'annotation et kappa de Cohen, évaluation de la langue, multilinguisme, annotation assistée | Offres d'emploi réelles, *Datasheets for Datasets*, Hugging Face LLM Course |
 | Sécurité de l'IA | OWASP LLM Top 10 2025, injection de prompt, OWASP Agentic 2026, sorties/données/coûts, red teaming et gouvernance, chaîne d'approvisionnement et MCP | OWASP GenAI, MITRE ATLAS, NIST AI RMF / AI 600-1, AI Act (règl. 2026/1744) |
+
+### 30 jours d'IA : la leçon du jour
+
+Une leçon d'environ 4 minutes par jour : un problème visuel à résoudre en déplaçant des éléments, l'explication ensuite, puis deux questions. Quatre jours sont des défis où l'on remet de vraies lignes de Python en ordre ; les tests s'exécutent pour vrai.
+
+- **Programme** : inspiré de deux cours ouverts de Microsoft (licence MIT), [generative-ai-for-beginners](https://github.com/microsoft/generative-ai-for-beginners) et [ai-agents-for-beginners](https://github.com/microsoft/ai-agents-for-beginners). Textes, problèmes et questions écrits pour CodeStreak.
+- **Révisions** : les questions reviennent au bon moment grâce à FSRS, l'algorithme de répétition espacée proposé dans Anki ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), MIT, copie dans `js/vendor/`).
+- **Code** : `js/ia-data.js` (contenu), `js/ia-scenes.js` (problèmes à manipuler), `js/ia.js` (déroulé), `css/pro.css` (identité visuelle).
 
 ### Atelier : 4 projets Python à coder dans l'app
 
@@ -78,17 +86,13 @@ Tous les exemples Python s'exécutent sans erreur, et tous les exemples COBOL co
 
 ---
 
-## 🎛️ Cadran rotatif (navigation)
-
-La navigation principale est un cadran, repris du projet Wing Chun Revolution : un dôme au bas de l'écran s'ouvre en étoile et déploie les pages (Accueil, Projets, Certifs, Veille) sur une roue infinie. On la tourne au doigt, avec les flèches ou le clavier (← →, Échap) ; la page en haut de la roue est la page affichée, et elle entre en arc du côté d'où vient son icône. Clics sonores générés par Web Audio, indice animé à la première ouverture, mouvement réduit respecté. Code : `js/dial.js` et `css/dial.css`.
-
-## 🔥 Règles du streak
+## Règles du streak
 
 | Action | Effet |
 |---|---|
 | Terminer une leçon dans la journée | La flamme du jour s'allume, le streak +1 |
 | Rater un jour | Le streak retombe à 0… |
-| …sauf si tu as un gel ❄️ | Le gel protège automatiquement le jour manqué |
+| …sauf si tu as un gel | Le gel protège automatiquement le jour manqué |
 | 7 jours d'affilée | +1 gel (2 max en réserve) |
 | Première réussite d'une leçon | +10 XP (+5 si sans erreur) |
 | Refaire une leçon | +5 XP |
@@ -97,12 +101,12 @@ Comme dans Duolingo, un exercice raté est **reposé à la fin** de la leçon ju
 
 ---
 
-## 🧱 Structure du code
+## Structure du code
 
 ```
 codestreak/
 ├── index.html            Page unique : barre du haut, zone d'écran, panneau de chat, modale
-├── css/style.css         Tout le style (boutons 3D façon Duolingo, thème sombre auto, mobile)
+├── css/                   style.css (base), pro.css (identité, chargé en dernier), viz.css, atelier.css
 └── js/
     ├── storage.js        Sauvegarde locale (localStorage) protégée contre les erreurs
     ├── icons.js          Jeu d'icônes SVG
@@ -130,7 +134,7 @@ Ajoute un objet dans `js/lessons/python.js` ou `js/lessons/cobol.js` :
 {
   id: "py-modules",            // identifiant unique
   title: "Modules",
-  icon: "📦",
+  icon: "",
   theory: `<h2>...</h2><p>...</p>`,
   example: `import math\nprint(math.pi)`,
   exercises: [
@@ -145,7 +149,7 @@ La leçon apparaît automatiquement dans le parcours.
 
 ---
 
-## 🛠️ Technologies
+## Technologies
 
 - HTML / CSS / JavaScript vanilla (aucun framework, aucune compilation)
 - [Pyodide](https://pyodide.org) — Python dans le navigateur (WebAssembly)

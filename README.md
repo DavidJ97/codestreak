@@ -55,6 +55,10 @@ Une leçon d'environ 4 minutes par jour : un problème visuel à résoudre en d�
 - **Révisions** : les questions reviennent au bon moment grâce à FSRS, l'algorithme de répétition espacée proposé dans Anki ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), MIT, copie dans `js/vendor/`).
 - **Code** : `js/ia-data.js` (contenu), `js/ia-scenes.js` (problèmes à manipuler), `js/ia.js` (déroulé), `js/world3d.js` (la machine 3D où l'on dépose le cube du jour), `css/ia.css` (la matière des leçons).
 
+### Tour du monde
+
+Le tableau de bord montre ta progression sur un globe à faire tourner : une leçon terminée = une escale, de Montréal à Vancouver, avec le trajet et les kilomètres. Globe dessiné par [cobe](https://github.com/shuding/cobe) (MIT, copie dans `js/vendor/`) ; code dans `js/globe.js` et `css/globe.css`.
+
 ### Atelier : 4 projets Python à coder dans l'app
 
 Tu écris le vrai code, étape par étape. Des tests vérifient chaque étape, puis l'app exporte un dépôt GitHub complet (code, tests pytest, README, CI) et des lignes de CV en français et en anglais.

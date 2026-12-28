@@ -70,6 +70,10 @@ const IADaily = (() => {
     });
   }
 
+  function tour() {
+    Tour.mount($("tour"), { faits: Object.keys(lire().fait).map(Number), prochain: prochain(), titres: J().map((j) => j.t) });
+  }
+
   /** Le parcours : 30 blocs, éteints, prêts ou incandescents. */
   function plan() {
     const d = lire(), p = prochain();
@@ -215,5 +219,5 @@ const IADaily = (() => {
     document.querySelectorAll(".ia-choix button")[e.key - 1]?.click();
   });
 
-  return { init: (o) => { ui = o; }, entete, machine, plan, ouvrir, lire, noter, dues };
+  return { init: (o) => { ui = o; }, entete, machine, tour, plan, ouvrir, lire, noter, dues };
 })();

@@ -168,7 +168,8 @@ const App = (() => {
     const at = todo.find((p) => Atelier.doneCount(p) > 0) || todo[0];
     view.innerHTML = `<div class="home">
       ${IADaily.entete()}
-      <section class="glass-band" id="glass" aria-label="Ta progression"></section>
+      <div class="bord"><section class="to" id="tour" aria-label="Tour du monde"></section>
+        <section class="glass-band" id="glass" aria-label="Ta progression"></section></div>
       ${IADaily.plan()}
       ${at ? `<section><div class="section-head"><h2>Ton projet pour le CV</h2></div>
         <button class="proj-band" data-action="at-open" data-id="${at.id}">
@@ -177,6 +178,7 @@ const App = (() => {
         </button></section>` : ""}
     </div>`;
     IADaily.machine(); // la machine 3D et le cube du jour
+    IADaily.tour();    // le globe : une leçon terminée = une escale
 
     // Tableau de bord en verre (js/glass.js) : série, objectif du jour, XP, semaine
     const st = Streak.state, today = Streak._internals.todayKey(), day = (n) => Streak._internals.addDays(today, -n);

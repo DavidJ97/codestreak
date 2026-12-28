@@ -1,11 +1,11 @@
 /* globe.css — Tableau de bord : le globe (js/globe.js) derrière les cartes de verre */
 .bord { position: relative; border-radius: 30px; overflow: clip; background: var(--etabli); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(255 255 255 / .08), 0 34px 60px -26px #000; }
 .bord::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 50% at 0 100%, rgb(47 99 255 / .4), transparent), radial-gradient(ellipse 70% 45% at 100% 100%, rgb(255 90 31 / .45), transparent); }
-.to { position: relative; }
+.to { position: relative; padding-top: 84px; }
 .to-tete { position: absolute; z-index: 2; inset: 22px 22px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; pointer-events: none; }
 .to-tete h2 { font-size: 1.15rem; max-width: 9em; line-height: 1.2; }
 .to-km { text-align: right; } .to-km .num { display: block; font-size: 2.1rem; font-weight: 450; line-height: 1; } .to-km small { color: var(--ink-soft); font-size: .88rem; }
-.to-globe { position: relative; width: min(100%, 640px); aspect-ratio: 1; margin: 72px auto 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .to-globe:active { cursor: grabbing; } .to-globe[hidden] { display: none; }
+.to-globe { position: relative; width: min(100%, 640px); aspect-ratio: 1; margin: 0 auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .to-globe:active { cursor: grabbing; } .to-globe[hidden] { display: none; }
 .to-globe > div { width: 100%; height: 100%; } .to-globe canvas { width: 100%; height: 100%; display: block; }
 .to-nom { position: absolute; left: 0; top: 0; padding: 6px 11px; border-radius: 9px; font-size: .88rem; font-weight: 600; white-space: nowrap; pointer-events: none; transition: opacity .2s; color: var(--sur-ambre); background: var(--bloc); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 4px 0 #a84e17, 0 12px 16px -6px rgb(0 0 0 / .7); }
 .to-nom[hidden] { display: none; }
@@ -16,6 +16,6 @@
 .bord .glass-band { padding: 0 0 26px; }
 @media (min-width: 900px) {
   .bord { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0; }
-  .to-globe { margin-top: 64px; } .to-tete { inset: 28px 0 auto 30px; } .to-km .num { font-size: 2.6rem; }
+  .to-tete { inset: 28px 0 auto 30px; } .to-km .num { font-size: 2.6rem; }
   .bord .glass-band { padding: 26px 22px 26px 0; }
 }
